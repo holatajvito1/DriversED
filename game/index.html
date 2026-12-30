@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permit Patrol</title>
+<meta name="claude:search" content="A retro first-person driving game with New York permit test questions. Drive a pixel-art city grid, obey stop signs, lights and school buses, and answer quiz checkpoints. Looks like a 1990s 3D shooter, with no violence. A driver's ed driving simulator.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b10;color:#eee;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+#wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px}
+#stage{position:relative;width:min(100%,calc((100vh - 110px) * 1.6));aspect-ratio:320/200}
+canvas{width:100%;height:100%;image-rendering:pixelated;display:block;border:2px solid #444;touch-action:none}
+.panel{position:absolute;inset:0;overflow:auto;background:rgba(10,10,18,.95);padding:16px;display:none;font-size:clamp(13px,1.6vw,17px)}
+@media (max-width:700px),(max-height:520px){.panel{position:fixed;z-index:2}}
+.panel.on{display:block}
+h1{color:#ffd23f;font-size:2em;letter-spacing:2px;text-align:center;margin-bottom:6px}
+h2{color:#ffd23f;font-size:1.15em;margin-bottom:8px}
+p,ul{margin:6px 0}ul{padding-left:18px}
+button{font:inherit;color:#fff;background:#2b3350;border:2px solid #6b7cc4;border-radius:4px;padding:7px 10px;cursor:pointer}
+button:hover,button:focus-visible{background:#3d4a7a;outline:2px solid #ffd23f}
+.opt{display:block;width:100%;text-align:left;margin:5px 0}
+.right{background:#1e6b32!important;border-color:#5fdc7f!important}
+.wrong{background:#7a2323!important;border-color:#ff7b7b!important}
+.center{text-align:center}
+#pad{display:flex;gap:8px;width:min(100%,560px);justify-content:space-between;user-select:none;-webkit-user-select:none}
+#pad div{display:flex;gap:8px}
+#pad button{min-width:64px;height:52px;touch-action:none;font-size:20px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="c" width="320" height="200" aria-label="Driving view"></canvas>
+    <div class="panel on" id="start">
+      <h1>PERMIT PATROL</h1>
+      <p class="center">Drive the city. Obey the law. Ace the questions.</p>
+      <ul>
+        <li>Find all <b>10 yellow ? signs</b> and answer each question. Get 8 to pass.</li>
+        <li>Stay at or under <b>25 mph</b>, on the <b>right</b> side of the road.</li>
+        <li>Stop fully at stop signs and red lights. Never pass a school bus flashing red.</li>
+        <li>Violations add points. <b>11 points suspends</b> your license.</li>
+      </ul>
+      <p><b>Keys:</b> ↑/W gas · ↓/S brake, hold to reverse · ←→/AD steer · P pause · M sound. On a phone, use the buttons.</p>
+      <p class="center"><button id="go">Start driving</button></p>
+    </div>
+    <div class="panel" id="quiz" role="dialog" aria-live="polite"></div>
+    <div class="panel center" id="end"></div>
+    <div class="panel center" id="pause"><h2>Paused</h2><button id="resume">Resume</button></div>
+  </div>
+  <div id="pad">
+    <div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
+    <div><button data-k="down" aria-label="Brake">BRAKE</button><button data-k="up" aria-label="Gas">GAS</button></div>
+  </div>
+</div>
+<script>
+"use strict";
+const W=320,H=200,VH=158,HOR=68,FOC=(W/2)/0.66,CAM=0.45,N=25;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+g.imageSmoothingEnabled=false;
+const $=id=>document.getElementById(id);
+
+// ---------- map ----------
+const isRoadC=c=>c>0&&c<N-1&&(c%7===1||c%7===2);
+const isWall=(x,y)=>x<0||y<0||x>=N||y>=N||!(isRoadC(x|0)||isRoadC(y|0))||x<1||y<1||x>=24||y>=24;
+// intersection (i,j) covers [7i+1,7i+3) x [7j+1,7j+3)
+function boxAt(x,y){
+  const cx=x|0,cy=y|0;
+  return isRoadC(cx)&&isRoadC(cy)?{i:(cx-1)/7|0,j:(cy-1)/7|0}:null;
+}
+const control=(i,j)=>{
+  if((i===0||i===3)&&(j===0||j===3))return null;   // corners are just bends
+  return (i+j)%2===0?'light':'stop';
+};
+function lightState(i,j,axis){ // axis 0 = east/west, 1 = north/south
+  const t=(clock+(i*3+j*5))%14, mine=axis?(t+7)%14:t;
+  return mine<6?'green':mine<7?'yellow':'red';
+}
+
+// ---------- sprites (all drawn in code) ----------
+function art(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return c}
+const R=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+function poly(x,c,pts){x.fillStyle=c;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill()}
+const stopArt=art(32,64,x=>{
+  R(x,'#999',15,26,3,38);
+  poly(x,'#fff',[[9,0],[23,0],[32,9],[32,23],[23,32],[9,32],[0,23],[0,9]]);
+  poly(x,'#c8102e',[[10,2],[22,2],[30,10],[30,22],[22,30],[10,30],[2,22],[2,10]]);
+  x.fillStyle='#fff';x.font='bold 10px monospace';x.textAlign='center';x.fillText('STOP',16,20);
+});
+const lightArt={};
+['red','yellow','green'].forEach(s=>lightArt[s]=art(24,64,x=>{
+  R(x,'#555',11,36,3,28);R(x,'#d9a400',3,0,18,38);R(x,'#111',5,2,14,34);
+  ['red','yellow','green'].forEach((c,i)=>{
+    x.fillStyle=c===s?({red:'#ff2a2a',yellow:'#ffd92a',green:'#2aff6a'})[c]:'#333';
+    x.beginPath();x.arc(12,8+i*11,5,0,7);x.fill();
+  });
+}));
+const busArt={};
+[0,1,2].forEach(f=>busArt[f]=art(64,48,x=>{
+  R(x,'#f7a600',4,6,56,34);R(x,'#222',4,30,56,3);
+  R(x,'#9fd4ff',9,12,20,13);R(x,'#9fd4ff',35,12,20,13);
+  R(x,'#222',15,3,34,7);x.fillStyle='#fff';x.font='6px monospace';x.textAlign='center';x.fillText('SCHOOL BUS',32,9);
+  R(x,f===1?'#ff2020':'#601010',6,7,7,5);R(x,f===2?'#ff2020':'#601010',51,7,7,5);
+  R(x,'#111',8,40,10,8);R(x,'#111',46,40,10,8);
+}));
+const pedArt=art(20,48,x=>{
+  R(x,'#e0ac7e',6,2,8,9);R(x,'#3a2415',6,1,8,4);R(x,'#2e7dd1',4,11,12,18);
+  R(x,'#e0ac7e',2,13,2,13);R(x,'#e0ac7e',16,13,2,13);R(x,'#333',5,29,4,19);R(x,'#333',11,29,4,19);
+});
+const qArt=art(32,32,x=>{
+  poly(x,'#000',[[16,0],[32,16],[16,32],[0,16]]);poly(x,'#ffd23f',[[16,2],[30,16],[16,30],[2,16]]);
+  x.fillStyle='#000';x.font='bold 20px monospace';x.textAlign='center';x.fillText('?',16,23);
+});
+
+// ---------- questions ----------
+// [question, correct answer, wrong, wrong, explanation]
+const BANK=[
+['No speed limit sign in New York City. What is the limit?','25 mph','30 mph','55 mph','NYC is 25 mph unless another limit is posted.'],
+['No sign at a red light in NYC. May you turn right?','No','Yes, after stopping','Yes, if no one is coming','Right on red is illegal in NYC unless a sign allows it.'],
+['How close to a fire hydrant may you NOT park?','Within 15 feet','Within 5 feet','Within 30 feet','Keep at least 15 feet from a hydrant.'],
+['A school bus across a divided highway flashes red lights. You must:','Stop','Slow to 15 mph','Keep going','You must stop from either direction, even on a divided highway.'],
+['Two cars stop at a four-way stop at the same time, at right angles. Who goes first?','The car on the right','The car on the left','The faster car','The driver on the left yields to the driver on the right.'],
+['A downward-pointing triangle sign means:','Yield','Stop','No passing','Slow down, and stop if traffic requires it.'],
+['A pennant-shaped sign means:','No passing zone','School zone','Merge','The pennant marks a no passing zone.'],
+['How far before a turn or lane change must you signal?','At least 100 feet','At least 20 feet','At least 500 feet','The law requires 100 feet.'],
+['What BAC violates Zero Tolerance for drivers under 21?','.02 to .07','Only .08 or higher','Only .10 or higher','Any measurable alcohol, .02 to .07, is a violation.'],
+['What BAC is evidence of Driving While Intoxicated (DWI)?','.08 or higher','.02 or higher','.15 or higher','.08 is DWI. More than .05 up to .07 is DWAI.'],
+['What lowers your blood alcohol level?','Only time','Black coffee','A cold shower','Nothing but time removes alcohol.'],
+['At a flashing red light you should:','Stop, then go when safe','Slow and continue','Wait for green','Treat it like a stop sign.'],
+['The traffic lights are out. You should:','Stop as at a stop sign','Speed through','Honk and go','Stop, then follow the right-of-way rules.'],
+['You turn left at a green light. Oncoming traffic is going straight. Who yields?','You do','They do','Whoever is slower','Left-turning drivers yield.'],
+['How many points is a handheld cell phone violation?','5','2','11','A mobile phone violation is 5 points.'],
+['How many points within 24 months can suspend your license?','11','6','20','11 points in 24 months.'],
+['How many points is passing a stopped school bus?','8','3','5','8 points for violations from February 16, 2026.'],
+['What following distance should you keep in good weather?','At least 2 seconds','1 car length total','Half a second','Use 2 seconds, and 3 to 4 in bad weather.'],
+['When must headlights be on?','Whenever you use your wipers','Only after midnight','Only on highways','Also from a half hour after sunset to a half hour before sunrise.'],
+['Dim high beams for an oncoming car within:','500 feet','100 feet','50 feet','500 feet oncoming, 200 feet when following.'],
+['Where should you never make a U-turn?','In a NYC business district','On any two-way street','In a parking lot','Also banned in school zones.'],
+['An ambulance with siren and lights comes up behind you. You:','Pull to the right and stop','Speed up','Stop where you are','Pull to the right edge and wait, but not inside an intersection.'],
+['Your rear wheels start to skid. You steer:','The way the back is sliding','Opposite to the slide','Hard left','Steer into the slide and do not brake hard.'],
+['Uphill parking with a curb, turn your wheels:','Away from the curb','Toward the curb','Straight','If the car rolls, the curb catches the wheel.'],
+['At a NO STANDING sign you may:','Stop briefly for passengers','Park for 10 minutes','Unload boxes and leave','Only passengers may get in or out.'],
+['A blind pedestrian with a white cane is crossing against the light. You:','Yield to them','Honk a warning','Go, you have green','Always give them the right-of-way.'],
+['A new license holder is convicted of speeding in the first 6 months. Result:','60-day suspension','A warning only','No effect','Speeding during probation suspends the license.'],
+['Who may supervise your adult learner permit?','A licensed driver 21 or older','Anyone with a permit','A licensed driver aged 18','They must be 21+ and sit in the front seat.'],
+['Where may you NOT practice with a learner permit?','On streets inside NYC parks','On any one-way street','In Brooklyn at night','Also TBTA bridges and tunnels and road test areas.'],
+['You must report a crash to the DMV within 10 days if:','Anyone is hurt, or damage is $1,000+','Only if police come','Only if it was your fault','File form MV-104.']
+];
+
+// ---------- state ----------
+let S,keys={},running=false,clock=0,sound=true,ac=null;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function newGame(){
+  const spots=shuffle([[5,2],[12,2],[19,2],[2,5],[9,5],[16,5],[23,5],[5,9],[19,9],[12,16],[2,19],[16,12],[5,23],[19,23],[23,19],[9,19]]).slice(0,10);
+  const qs=shuffle(BANK.slice()).slice(0,10);
+  S={x:5,y:16.5,a:0,v:0,points:0,score:0,answered:0,missed:[],rev:0,msg:'Drive on the right. Find the ? signs!',msgT:4,
+     cool:{},prevBox:null,fullStop:null,speedT:0,wrongT:0,flash:0,wheel:0,
+     checks:spots.map((p,i)=>({x:p[0],y:p[1],q:qs[i],done:false})),   // on the center line
+     buses:[{x:12.5,y:9.78,off:0},{x:16.75,y:19.5,off:7,vert:true}],
+     peds:[{x:3.2,y:1.1,ax:1,off:0},{x:15.1,y:10.2,ax:0,off:3},{x:17.2,y:15.1,ax:1,off:6}]};
+  clock=0;
+}
+const busFlashing=b=>(clock+b.off)%16<8;
+
+function beep(f,d=0.12,type='square'){
+  if(!sound)return;
+  try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.value=0.05;
+    o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+function say(m,t=3){S.msg=m;S.msgT=t}
+function violation(key,pts,text,cool=5){
+  if((S.cool[key]||0)>clock)return;
+  S.cool[key]=clock+cool;S.points+=pts;S.flash=0.5;say('+'+pts+' PTS: '+text,3.5);beep(130,0.35,'sawtooth');
+  if(S.points>=11)finish();
+}
+
+// ---------- update ----------
+function update(dt){
+  clock+=dt;
+  const up=keys.up,dn=keys.down,steer=(keys.right?1:0)-(keys.left?1:0);
+  if(up){S.v+=(S.v<0?5:1.5)*dt;S.rev=0}
+  else if(dn){
+    if(S.v>0){S.v=Math.max(0,S.v-4*dt);S.rev=0}
+    else{S.rev+=dt;if(S.rev>0.7)S.v-=1*dt}
+  }else{S.rev=0;const d=0.6*dt;S.v=Math.abs(S.v)<d?0:S.v-Math.sign(S.v)*d}
+  S.v=Math.max(-1,Math.min(4,S.v));
+  S.a+=steer*1.7*Math.min(1,Math.abs(S.v)/1.2+0.3)*(S.v<0?-1:1)*dt;
+  S.wheel+=(steer*0.8-S.wheel)*Math.min(1,dt*8);
+
+  const ox=S.x,oy=S.y;
+  let nx=S.x+Math.cos(S.a)*S.v*dt,ny=S.y+Math.sin(S.a)*S.v*dt,hit=false;
+  const r=0.22,solid=(x,y)=>isWall(x-r,y-r)||isWall(x+r,y-r)||isWall(x-r,y+r)||isWall(x+r,y+r);
+  if(!solid(nx,S.y))S.x=nx;else hit=true;
+  if(!solid(S.x,ny))S.y=ny;else hit=true;
+  if(hit){if(Math.abs(S.v)>1.2)violation('crash',2,'you hit the curb or a building');S.v*=0.3}
+
+  // buses
+  for(const b of S.buses){
+    if(Math.hypot(S.x-b.x,S.y-b.y)<0.42){S.x=ox;S.y=oy;S.v=0;say('Careful! That is a school bus.')}
+    const along=b.vert?[oy-b.y,S.y-b.y,S.x-b.x]:[ox-b.x,S.x-b.x,S.y-b.y];
+    if(busFlashing(b)){
+      if(along[0]*along[1]<0&&Math.abs(along[2])<1.6)violation('bus',8,'passed a stopped school bus');
+      else if(Math.hypot(S.x-b.x,S.y-b.y)<3.5&&S.msgT<=0)say('School bus flashing red: STOP and wait.',1);
+    }
+  }
+  // pedestrians
+  for(const p of S.peds){
+    const t=((clock+p.off)%10)/10, q=t<0.3?0:t<0.5?(t-0.3)/0.2:t<0.8?1:1-(t-0.8)/0.2;
+    p.cx=p.x+(p.ax?0:q*1.8);p.cy=p.y+(p.ax?q*1.8:0);   // ax 1 walks north-south
+    if(Math.hypot(S.x-p.cx,S.y-p.cy)<0.55&&Math.abs(S.v)>0.1){
+      S.x=ox;S.y=oy;S.v=0;violation('ped',5,'failed to use due care. Yield to people!');
+    }
+  }
+
+  // intersections
+  const box=boxAt(S.x,S.y);
+  if(Math.abs(S.v)<0.05&&!box)S.fullStop={x:S.x,y:S.y};
+  if(box&&!S.prevBox){
+    const fromSide=(ox|0)!==(S.x|0)&&!boxAt(ox,S.y);
+    const axis=fromSide?0:1, type=control(box.i,box.j);
+    if(type==='light'){
+      if(lightState(box.i,box.j,axis)==='red')violation('red',3,'ran a red light');
+    }else if(type==='stop'){
+      const f=S.fullStop;
+      if(!f||Math.hypot(f.x-S.x,f.y-S.y)>1.6)violation('stop',3,'no full stop at a STOP sign');
+      else{say('Good full stop!',1.5);beep(660)}
+    }
+    S.fullStop=null;
+  }
+  S.prevBox=box;
+
+  // speed
+  if(Math.abs(S.v)*10>26){S.speedT+=dt;if(S.speedT>0.3&&S.msgT<=0)say('Ease off! The limit is 25.',1);
+    if(S.speedT>2){violation('speed',3,'speeding in NYC',7);S.speedT=0}}
+  else S.speedT=0;
+
+  // wrong side
+  let wrong=false;
+  if(!box&&S.v>0.3){
+    const dx=Math.cos(S.a),dy=Math.sin(S.a),horiz=isRoadC(S.y|0);
+    if(horiz&&Math.abs(dx)>0.85)wrong=(S.y-(((S.y|0)-1)/7|0)*7-2)*dx<-0.12;
+    else if(!horiz&&Math.abs(dy)>0.85)wrong=(S.x-(((S.x|0)-1)/7|0)*7-2)*-dy<-0.12;
+  }
+  if(wrong){S.wrongT+=dt;if(S.msgT<=0)say('Wrong side! Keep right.',0.6);if(S.wrongT>2){violation('side',3,'drove left of center',6);S.wrongT=0}}
+  else S.wrongT=0;
+
+  for(const c of S.checks)if(!c.done&&Math.hypot(S.x-c.x,S.y-c.y)<0.7){ask(c);break}
+  S.msgT-=dt;S.flash-=dt;
+}
+
+// ---------- render ----------
+const frame=g.createImageData(W,VH),px=new Uint32Array(frame.data.buffer),zbuf=new Float32Array(W);
+const rgb=(r,gg,b,s=1)=>0xff000000|((b*s)<<16)|((gg*s)<<8)|(r*s);
+function floorColor(x,y,s){
+  if(isWall(x,y))return rgb(90,90,90,s);
+  const cx=x|0,cy=y|0,h=isRoadC(cy),v=isRoadC(cx);
+  if(h&&v)return rgb(62,62,68,s);
+  // local coords: u along road, w across (0..2)
+  const u=h?x:y, w=(h?y:x)-((((h?cy:cx)-1)/7|0)*7+1), m=((u-1)%7+7)%7;
+  if(m>=2&&m<2.45&&(w*5|0)%2===0)return rgb(225,225,225,s);          // crosswalk
+  if(m>=6.55&&(w*5|0)%2===0)return rgb(225,225,225,s);
+  const nearE=h?w>1:w<1;
+  if((m>=6.35&&m<6.5&&nearE)||(m>=2.5&&m<2.65&&!nearE))return rgb(235,235,235,s);
+  if(Math.abs(w-1)<0.035||Math.abs(w-1.09)<0.025)return rgb(240,190,30,s);
+  if(w<0.07||w>1.93)return rgb(170,170,165,s);
+  const n=((x*23|0)*7+(y*23|0)*13)%11===0?8:0;
+  return rgb(62+n,62+n,68+n,s);
+}
+const COLORS=[[150,70,55],[120,120,135],[170,140,95],[75,105,120],[125,85,110]];
+function render(){
+  const dirX=Math.cos(S.a),dirY=Math.sin(S.a),plX=-dirY*0.66,plY=dirX*0.66;
+  // sky + floor
+  for(let y=0;y<VH;y++){
+    if(y<=HOR){const t=y/HOR,c=rgb(60+120*t,110+110*t,200+45*t);px.fill(c,y*W,(y+1)*W);continue}
+    const d=CAM*FOC/(y-HOR),s=Math.max(0.35,1-d/18);
+    let fx=S.x+d*(dirX-plX),fy=S.y+d*(dirY-plY);
+    const sx=d*2*plX/W,sy=d*2*plY/W;
+    for(let x=0;x<W;x++,fx+=sx,fy+=sy)px[y*W+x]=floorColor(fx,fy,s);
+  }
+  // walls (DDA)
+  for(let x=0;x<W;x++){
+    const cam=2*x/W-1,rx=dirX+plX*cam,ry=dirY+plY*cam;
+    let mx=S.x|0,my=S.y|0;
+    const ddx=Math.abs(1/rx),ddy=Math.abs(1/ry),stx=rx<0?-1:1,sty=ry<0?-1:1;
+    let sdx=(rx<0?S.x-mx:mx+1-S.x)*ddx,sdy=(ry<0?S.y-my:my+1-S.y)*ddy,side=0;
+    for(let k=0;k<80;k++){
+      if(sdx<sdy){sdx+=ddx;mx+=stx;side=0}else{sdy+=ddy;my+=sty;side=1}
+      if(isWall(mx+0.5,my+0.5))break;
+    }
+    const d=Math.max(0.05,side?sdy-ddy:sdx-ddx);zbuf[x]=d;
+    let u=side?S.x+d*rx:S.y+d*ry;u-=Math.floor(u);
+    const bx=Math.floor(mx/7),by=Math.floor(my/7),id=((bx*3+by*5+(mx+my)%3)%5+5)%5;
+    const ht=1.3+((mx*7+my*3)%4)*0.35, c=COLORS[id], shade=Math.max(0.3,1-d/20)*(side?0.75:1);
+    const top=HOR-(ht-CAM)*FOC/d,bot=HOR+CAM*FOC/d;
+    for(let y=Math.max(0,top|0);y<Math.min(VH,bot);y++){
+      const v=(bot-y)/(bot-top)*ht; // height in world units
+      let col;
+      const win=(u*3%1)>0.25&&(u*3%1)<0.75&&(v*3%1)>0.3&&(v*3%1)<0.8;
+      if(v<0.42){col=(u>0.3&&u<0.7&&v<0.34)?rgb(45,30,25,shade):rgb(c[0]*.6,c[1]*.6,c[2]*.6,shade);
+        if(v>0.36)col=rgb(c[2],c[0],c[1],shade)}
+      else if(win)col=((mx*5+my*11+(u*3|0)+(v*3|0))%4===0)?rgb(255,225,130,shade):rgb(40,60,90,shade);
+      else col=rgb(c[0],c[1],c[2],shade);
+      px[y*W+x]=col;
+    }
+  }
+  g.putImageData(frame,0,0);
+  sprites(dirX,dirY,plX,plY);
+  hud();
+}
+function sprites(dirX,dirY,plX,plY){
+  const list=[];
+  const add=(x,y,img,h,z=0)=>list.push({x,y,img,h,z});
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+    const t=control(i,j);if(!t)continue;
+    const x0=7*i+1,y0=7*j+1,x1=x0+2,y1=y0+2;
+    // one per approach, on the driver's right: [exists, x, y, axis]
+    [[i>0,x0-.1,y1-.08,0],[i<3,x1+.1,y0+.08,0],[j>0,x0+.08,y0-.1,1],[j<3,x1-.08,y1+.1,1]].forEach((p,n)=>{
+      if(!p[0])return;
+      const facing=[dirX>0.3,dirX<-0.3,dirY>0.3,dirY<-0.3][n];
+      if(facing)add(p[1],p[2],t==='stop'?stopArt:lightArt[lightState(i,j,p[3])],t==='stop'?0.8:1);
+    });
+  }
+  for(const b of S.buses)add(b.x,b.y,busArt[busFlashing(b)?1+((clock*3|0)%2):0],0.6);
+  for(const p of S.peds)add(p.cx??p.x,p.cy??p.y,pedArt,0.62);
+  for(const c of S.checks)if(!c.done)add(c.x,c.y,qArt,0.36,0.2+Math.sin(clock*3)*0.05);
+  const inv=1/(plX*dirY-dirX*plY);
+  for(const s of list){const dx=s.x-S.x,dy=s.y-S.y;s.tx=inv*(dirY*dx-dirX*dy);s.d=inv*(-plY*dx+plX*dy)}
+  list.sort((a,b)=>b.d-a.d);
+  g.save();g.beginPath();g.rect(0,0,W,VH);g.clip();
+  for(const s of list){
+    if(s.d<0.15||s.d>18)continue;
+    const sx=W/2*(1+s.tx/s.d),h=s.h*FOC/s.d,w=h*s.img.width/s.img.height,bot=HOR+(CAM-s.z)*FOC/s.d;
+    const left=Math.round(sx-w/2),right=Math.round(sx+w/2);
+    for(let x=Math.max(0,left);x<Math.min(W,right);x++){
+      if(zbuf[x]<s.d)continue;
+      const u=Math.min(s.img.width-1,(x-left)/(right-left)*s.img.width|0);
+      g.drawImage(s.img,u,0,1,s.img.height,x,bot-h,1,h);
+    }
+  }
+  g.restore();
+}
+function text(t,x,y,c='#fff',size=8,align='left'){
+  g.font='bold '+size+'px monospace';g.textAlign=align;g.fillStyle='#000';g.fillText(t,x+1,y+1);g.fillStyle=c;g.fillText(t,x,y);
+}
+function hud(){
+  if(S.flash>0){g.fillStyle='rgba(255,0,0,'+S.flash*0.6+')';g.fillRect(0,0,W,VH)}
+  // hood
+  poly(g,'#8d1f2a',[[40,VH],[95,VH-10],[225,VH-10],[280,VH]]);R(g,'#b83a45',96,VH-10,128,1);
+  // status bar
+  R(g,'#4a4a52',0,VH,W,H-VH);R(g,'#777782',0,VH,W,2);
+  [2,66,130,190,254].forEach((x,i)=>R(g,'#2a2a30',x,VH+4,[62,62,58,62,64][i],H-VH-6));
+  const mph=Math.round(Math.abs(S.v)*10);
+  const big=(v,x,l,c)=>{text(v,x,VH+24,c,17,'center');text(l,x,VH+36,'#bbb',7,'center')};
+  big((S.v<-0.01?'R':'')+mph,33,'MPH',mph>25?'#ff5050':'#7dff8a');
+  big(S.points+'/11',97,'POINTS',S.points>=8?'#ff5050':'#ffd23f');
+  // steering wheel
+  g.save();g.translate(159,VH+21);g.rotate(S.wheel);g.strokeStyle='#ddd';g.lineWidth=3;g.beginPath();g.arc(0,0,15,0,7);g.stroke();
+  R(g,'#ddd',-15,-1,30,3);R(g,'#ddd',-1,0,3,15);R(g,'#c33',-4,-4,9,9);g.restore();
+  big(S.score+'/'+S.answered,221,'QUIZ','#8fd0ff');
+  big(10-S.answered,286,'? LEFT','#ffd23f');
+  // minimap
+  const m=2,ox=W-N*m-4,oy=4;
+  g.fillStyle='rgba(0,0,0,.6)';g.fillRect(ox-1,oy-1,N*m+2,N*m+2);
+  for(let k=0;k<4;k++){R(g,'#777',ox+m,oy+(7*k+1)*m,23*m,2*m);R(g,'#777',ox+(7*k+1)*m,oy+m,2*m,23*m)}
+  let near=null,best=1e9;
+  for(const c of S.checks)if(!c.done){R(g,'#ffd23f',ox+c.x*m-1,oy+c.y*m-1,3,3);const d=Math.hypot(c.x-S.x,c.y-S.y);if(d<best){best=d;near=c}}
+  for(const b of S.buses)R(g,busFlashing(b)?'#f33':'#f7a600',ox+b.x*m-1,oy+b.y*m-1,3,3);
+  g.save();g.translate(ox+S.x*m,oy+S.y*m);g.rotate(S.a);poly(g,'#4ff',[[4,0],[-3,-3],[-3,3]]);g.restore();
+  // compass arrow to nearest ?
+  if(near){g.save();g.translate(18,18);g.rotate(Math.atan2(near.y-S.y,near.x-S.x)-S.a+Math.PI);
+    poly(g,'#ffd23f',[[0,10],[-7,-6],[0,-2],[7,-6]]);g.restore();
+    text('NEXT ?',18,37,'#ffd23f',7,'center')}
+  if(S.msgT>0)text(S.msg,W/2,VH-18,'#fff',8,'center');
+}
+
+// ---------- screens ----------
+const panels=['start','quiz','end','pause'];
+function show(id){panels.forEach(p=>$(p).classList.toggle('on',p===id));running=!id;keys={}}
+function ask(c){
+  c.done=true;S.v=0;beep(880);
+  const q=c.q,opts=shuffle([q[1],q[2],q[3]]),el=$('quiz');
+  el.innerHTML='<h2>Checkpoint '+(S.answered+1)+' of 10</h2><p>'+q[0]+'</p>';
+  opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=(i+1)+'. '+o;b.dataset.v=o;
+    b.onclick=()=>{
+      const ok=o===q[1];S.answered++;if(ok)S.score++;else S.missed.push(q);
+      el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===q[1])x.classList.add('right')});
+      if(!ok)b.classList.add('wrong');beep(ok?990:160,0.2);
+      const p=document.createElement('p');p.textContent=(ok?'Correct! ':'Not quite. ')+q[4];el.append(p);
+      const n=document.createElement('button');n.textContent=S.answered===10?'See results':'Keep driving';
+      n.onclick=()=>{if(S.answered===10)finish();else show(null)};el.append(n);n.focus();
+    };
+    el.append(b);
+  });
+  show('quiz');
+}
+function finish(){
+  const sus=S.points>=11,pass=!sus&&S.score>=8;
+  $('end').innerHTML='<h1>'+(sus?'LICENSE SUSPENDED':pass?'YOU PASS!':'TRY AGAIN')+'</h1><p>Questions: '+S.score+' of '+S.answered+' · Violation points: '+S.points+'</p>'+
+    (S.missed.length?'<h2>Review</h2>'+S.missed.map(q=>'<p>'+q[0]+'<br><b>'+q[1]+'</b></p>').join(''):'')+'<p><button id="again">Drive again</button></p>';
+  show('end');$('again').onclick=()=>{newGame();show(null)};
+}
+
+// ---------- input ----------
+const KEY={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+function pause(){if(running)show('pause');else if($('pause').classList.contains('on'))show(null)}
+addEventListener('keydown',e=>{
+  if(KEY[e.code]&&running){keys[KEY[e.code]]=true;e.preventDefault()}
+  if(e.code==='KeyP'||e.code==='Escape')pause();
+  if(e.code==='KeyM')sound=!sound;
+  if($('quiz').classList.contains('on')&&/^[123]$/.test(e.key))$('quiz').querySelectorAll('.opt')[e.key-1]?.click();
+});
+addEventListener('keyup',e=>{if(KEY[e.code])keys[KEY[e.code]]=false});
+addEventListener('blur',()=>{keys={}});
+document.querySelectorAll('#pad button').forEach(b=>{
+  const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[k]=false));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)show('pause')});
+$('go').onclick=()=>{beep(523);show(null)};
+$('resume').onclick=()=>show(null);
+
+let last=0;
+function loop(t){
+  const dt=Math.min(0.05,(t-last)/1000||0);last=t;
+  if(running)update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+function boot(d){
+  newGame();
+  if(d&&d.S){S=d.S;clock=d.clock;$('start').classList.remove('on');show('pause')}
+  requestAnimationFrame(loop);
+}
+window.claude?.hot?.snapshot(()=>$('start').classList.contains('on')||$('end').classList.contains('on')||$('quiz').classList.contains('on')?{}:{S,clock});
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
