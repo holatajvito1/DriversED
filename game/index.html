@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Permit Patrol</title>
 <meta name="claude:search" content="A retro first-person driving game with New York permit test questions. Read the study guide, drive a pixel-art city grid, obey stop signs, lights and school buses, and answer quiz checkpoints. Looks like a 1990s 3D shooter, with no violence. A driver's ed driving simulator.">
 <style>
@@ -31,6 +31,37 @@ button:hover,button:focus-visible{background:#3d4a7a;outline:2px solid #ffd23f}
 #pad{display:flex;gap:8px;width:min(100%,560px);justify-content:space-between;user-select:none;-webkit-user-select:none}
 #pad div{display:flex;gap:8px}
 #pad button{min-width:64px;height:52px;touch-action:none;font-size:20px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;min-height:44px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:fixed;inset:0;overscroll-behavior:none}
+#wrap{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+#pad,#pad button,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.panel{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#test{position:fixed;z-index:3}
+.panel.on{display:block}
+.sign{display:flex;justify-content:center;margin:6px 0}.sign svg{width:130px;height:130px}.sign.small svg{width:64px;height:64px}
+.hint{display:none;color:#9aa}
+@media (hover:none){button:hover{background:#2b3350;outline:none}}
+/* phones */
+@media (max-width:700px),(max-height:520px){
+  .panel,#guide{position:fixed;z-index:3;font-size:16px;
+    padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  .opt{min-height:52px}
+}
+@media (orientation:portrait) and (max-width:700px){
+  .hint{display:block}
+  #wrap{gap:18px}
+  #pad button{height:76px;min-width:68px;font-size:22px}
+}
+/* sideways: steering under the left thumb, pedals under the right */
+@media (orientation:landscape) and (max-height:520px){
+  #wrap{flex-direction:row;justify-content:center}
+  #stage{width:auto;height:auto;flex:0 1 calc((100dvh - 12px) * 1.6);min-width:0;order:2}
+  #pad{display:contents}
+  #pad div{gap:8px;align-self:flex-end;padding-bottom:12px}
+  #pad div:first-child{order:1}#pad div:last-child{order:3}
+  #pad button{min-width:62px;width:62px;height:110px;font-size:17px;padding:2px}
+}
 </style>
 </head>
 <body>
@@ -47,7 +78,8 @@ button:hover,button:focus-visible{background:#3d4a7a;outline:2px solid #ffd23f}
         <li>Violations add points. <b>11 points suspends</b> your license.</li>
       </ul>
       <p><b>Keys:</b> ↑/W gas · ↓/S brake, hold to reverse · ←→/AD steer · P pause · M sound. On a phone, use the buttons.</p>
-      <p class="center"><button id="go">Start driving</button> <button id="read">Study guide</button></p>
+      <p class="center"><button id="go">Start driving</button> <button id="tests">Practice tests</button> <button id="read">Study guide</button></p>
+      <p class="center hint">Tip: turn your phone sideways for a bigger driving view.</p>
     </div>
     <div class="panel" id="guide">
 <p><button class="back">Back</button></p>
@@ -347,12 +379,13 @@ button:hover,button:focus-visible{background:#3d4a7a;outline:2px solid #ffd23f}
 <tr><td>2</td><td>Section 4.</td></tr>
 <tr><td>3</td><td>Sections 5 and 6. Memorize the numbers.</td></tr>
 <tr><td>4</td><td>Section 7, then the quiz.</td></tr>
-<tr><td>5</td><td>Take the DMV practice quizzes until you score 18 of 20 or better every time.</td></tr>
+<tr><td>5</td><td>Take the practice tests here and the DMV quizzes until you score 18 of 20 or better every time.</td></tr>
 </table>
 <p>Between study days, play <a href="https://claude.ai/artifact/GTpUUCmQDQy3AHyc58zdYE" target="_blank" rel="noopener">Permit Patrol</a>.</p>
 <p>For the road test, practice on real NYC streets with your supervisor, and rehearse parallel parking and three-point turns until they are routine.</p>
 <p><button class="back">Back</button></p>
     </div>
+    <div class="panel" id="test" aria-live="polite"></div>
     <div class="panel" id="quiz" role="dialog" aria-live="polite"></div>
     <div class="panel center" id="end"></div>
     <div class="panel center" id="pause"><h2>Paused</h2><button id="resume">Resume</button> <button id="read2">Study guide</button></div>
@@ -453,8 +486,106 @@ const BANK=[
 ['A new license holder is convicted of speeding in the first 6 months. Result:','60-day suspension','A warning only','No effect','Speeding during probation suspends the license.'],
 ['Who may supervise your adult learner permit?','A licensed driver 21 or older','Anyone with a permit','A licensed driver aged 18','They must be 21+ and sit in the front seat.'],
 ['Where may you NOT practice with a learner permit?','On streets inside NYC parks','On any one-way street','In Brooklyn at night','Also TBTA bridges and tunnels and road test areas.'],
-['You must report a crash to the DMV within 10 days if:','Anyone is hurt, or damage is $1,000+','Only if police come','Only if it was your fault','File form MV-104.']
+['You must report a crash to the DMV within 10 days if:','Anyone is hurt, or damage is $1,000+','Only if police come','Only if it was your fault','File form MV-104.'],
+['What vision do you need to pass the eye test?','20/40 in at least one eye','20/20 in both eyes','20/100 in one eye','Glasses or contacts are allowed.'],
+['How close to a crosswalk at an intersection may you NOT park?','Within 20 feet','Within 2 feet','Within 100 feet','This is the statewide rule.'],
+['Parking is banned within what distance of a STOP sign or traffic light?','30 feet','5 feet','75 feet','This is the statewide rule.'],
+['How close to a railroad crossing may you NOT park?','Within 50 feet','Within 10 feet','Within 500 feet','Keep 50 feet clear.'],
+['Railroad crossing signals are flashing. Stop at least how far from the tracks?','15 feet','3 feet','100 feet','Wait until the lights and bell stop and the gates are fully up.'],
+['How far from a stopped school bus should you stop?','At least 20 feet','At least 2 feet','At least 200 feet','Stop before you reach the bus.'],
+['Following another car at night, dim your high beams within:','200 feet','20 feet','1,000 feet','200 feet when following, 500 feet for oncoming traffic.'],
+['With no posted limit outside cities that set their own, the maximum speed is:','55 mph','65 mph','45 mph','New York State default is 55 mph.'],
+['Pulling out of a driveway onto a street, you must:','Stop and yield','Honk and go','Merge without stopping','Yield to traffic and pedestrians.'],
+['At a roundabout, who has the right-of-way?','Traffic already in the circle','Traffic entering','The largest vehicle','Enter when there is a gap.'],
+['A solid yellow line is on your side of the center line. You may:','Not pass','Pass if the road looks clear','Pass only trucks','You may still turn left into a driveway.'],
+['You may cross a double solid yellow line to:','Turn left into a driveway','Pass a slow car','Change lanes','No passing across double solid lines.'],
+['What happens if you refuse a chemical test?','License revoked at least 1 year','Nothing if you are sober','A small fine only','Implied consent applies to all drivers.'],
+['A BAC of more than .05 up to .07 is evidence of:','Driving While Ability Impaired','No violation','Aggravated DWI','That is DWAI.'],
+['Who must wear a seat belt?','The driver and all passengers','Only the driver','Only front seat riders','Front and back seats.'],
+['A child under 4 years old must ride in:','A child safety seat','An adult seat belt','An adult\'s lap','Rear-facing until age 2 or the seat limit.'],
+['Your brake pedal goes to the floor. First you should:','Pump the brake pedal','Turn off the engine','Open the door','Then downshift and use the parking brake gradually.'],
+['Your car starts to hydroplane. You should:','Ease off the gas','Brake hard','Speed up','Slow down until the tires grip.'],
+['A NO PARKING sign lets you:','Stop briefly to load or unload','Park for an hour','Leave the car with flashers on','Temporary stops are allowed.'],
+['You feel drowsy while driving. You should:','Pull off safely and rest','Open a window and continue','Turn up the radio','Tricks do not keep you awake.'],
+['After parallel parking, your wheels must be no more than how far from the curb?','1 foot','3 feet','5 feet','Finish within 1 foot.'],
+['A steady yellow light means:','Be prepared to stop for red','Speed up','Stop and stay','Red is next.'],
+['A red arrow means:','No turn in that direction','Turn after stopping','Turn with caution','Wait until the arrow goes off.'],
+['The light is green but traffic is backed up across the intersection. You:','Wait before entering','Enter and wait inside','Drive around it','Never block the box.']
 ];
+
+// ---------- road sign questions (pictures drawn as SVG) ----------
+const svg=b=>'<svg viewBox="0 0 100 100" role="img" aria-label="road sign">'+b+'</svg>';
+const poly_=(pts,f)=>'<polygon points="'+pts+'" fill="'+f+'" stroke="#111" stroke-width="2"/>';
+const diam=(f,b)=>svg(poly_('50,3 97,50 50,97 3,50',f)+b);
+const txt=(t,y,c,z)=>'<text x="50" y="'+y+'" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="'+z+'" fill="'+c+'">'+t+'</text>';
+const slash='<circle cx="50" cy="50" r="42" fill="none" stroke="#c8102e" stroke-width="9"/><path d="M21 21L79 79" stroke="#c8102e" stroke-width="9"/>';
+const square=b=>svg('<rect x="2" y="2" width="96" height="96" rx="6" fill="#fff" stroke="#111" stroke-width="2"/>'+b);
+const octagon=svg(poly_('30,4 70,4 96,30 96,70 70,96 30,96 4,70 4,30','#c8102e'));
+const triangle=svg(poly_('4,10 96,10 50,92','#c8102e')+'<polygon points="22,21 78,21 50,70" fill="#fff"/>');
+const SIGNS=[
+[octagon,'Stop','Yield','No entry','An eight-sided sign always means stop.'],
+[triangle,'Yield','Stop','Warning of a hill','Slow down and give the right-of-way.'],
+[svg(poly_('4,18 4,82 96,50','#ffd23f')),'No passing zone','Sharp turn','Lane ends','The pennant sits on the left side of the road.'],
+[svg(poly_('50,4 94,38 94,96 6,96 6,38','#cfff2e')),'School zone or crossing','Hospital ahead','Rest area','The five-sided shape means school.'],
+[svg('<circle cx="50" cy="50" r="46" fill="#ffd23f" stroke="#111" stroke-width="3"/><path d="M20 20L80 80M80 20L20 80" stroke="#111" stroke-width="9"/>'+txt('R',58,'#111',24).replace('x="50"','x="23"')+txt('R',58,'#111',24).replace('x="50"','x="77"')),'Railroad crossing ahead','No stopping','Crossroad ahead','Slow down, look and listen.'],
+[svg('<g fill="#fff" stroke="#111" stroke-width="2"><rect x="2" y="41" width="96" height="18" transform="rotate(35 50 50)"/><rect x="2" y="41" width="96" height="18" transform="rotate(-35 50 50)"/></g>'),'Railroad crossing: yield to trains','No parking','Road closed','The crossbuck marks the tracks themselves.'],
+[svg('<circle cx="50" cy="50" r="46" fill="#c8102e"/><rect x="18" y="41" width="64" height="18" fill="#fff"/>'),'Do not enter','Stop ahead','No parking','Often posted on exit ramps and one-way streets.'],
+[square(txt('↰',68,'#111',56)+slash),'No left turn','No U-turn','Left lane ends','A red circle and slash means not allowed.'],
+[square(txt('↶',68,'#111',56)+slash),'No U-turn','No left turn','Roundabout','A red circle and slash means not allowed.'],
+[diam('#ff8c1a',txt('ROAD',47,'#111',17)+txt('WORK',66,'#111',17)),'Work zone ahead','School ahead','Scenic area','Orange means construction or maintenance.'],
+[diam('#ffd23f','<rect x="39" y="20" width="22" height="60" rx="5" fill="#111"/><circle cx="50" cy="32" r="7" fill="#e33"/><circle cx="50" cy="50" r="7" fill="#fc3"/><circle cx="50" cy="68" r="7" fill="#3c6"/>'),'Traffic signal ahead','Stop here','Railroad ahead','Be ready for a light.'],
+[diam('#ffd23f','<path d="M42 78V30M42 30l-9 12M42 30l9 12M62 24v48M62 72l-9-12M62 72l9-12" stroke="#111" stroke-width="6" fill="none"/>'),'Two-way traffic','Divided highway begins','Merge','Traffic ahead moves in both directions.'],
+[square(txt('NO',30,'#c8102e',22)+txt('TURN',55,'#111',22)+txt('ON RED',80,'#c8102e',22)),'Wait for green before turning','Turn after stopping','No turns at any time','In NYC this applies even without a sign.'],
+[svg('<rect x="4" y="4" width="92" height="92" rx="8" fill="#1f5fbf"/>'+txt('H',74,'#fff',70)),'Hospital (a service sign)','Highway','Heliport','Blue signs point to services.']
+];
+
+// ---------- practice tests ----------
+let T=null;
+const store={get(){try{return JSON.parse(localStorage.getItem('pp-best'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('pp-best',JSON.stringify(v))}catch(e){}}};
+function testMenu(){
+  const best=store.get(),el=$('test');T=null;
+  el.innerHTML='<h2>Practice tests</h2><p>20 questions, 4 on road signs. To pass: 14 correct, including 2 signs.</p>';
+  [1,2,3,0].forEach(n=>{
+    const b=button(n?'Practice test '+n:'Random mix',()=>startTest(n));b.className='opt';
+    if(best[n]!==undefined)b.textContent+=' · best '+best[n]+'/20';el.append(b);
+  });
+  el.append(button('Back',()=>show('start')));
+  show('test');el.scrollTop=0;
+}
+function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
+function startTest(n){
+  const sign=q=>({svg:q[0],q:['What does this sign mean?',q[1],q[2],q[3],q[4]]});
+  const gen=n?BANK.slice((n-1)*16,n*16):shuffle(BANK.slice()).slice(0,16);
+  const sg=n?SIGNS.slice((n-1)*4,n*4):shuffle(SIGNS.slice()).slice(0,4);
+  const list=shuffle(gen.map(q=>({q})).concat(sg.map(sign))).map(it=>({...it,opts:shuffle(it.q.slice(1,4))}));
+  T={n,list,i:0,score:0,signs:0,missed:[]};testQ();
+}
+function testQ(){
+  const el=$('test'),it=T.list[T.i],q=it.q;
+  el.innerHTML='<h2>Question '+(T.i+1)+' of 20 · Score '+T.score+'</h2>'+(it.svg?'<div class="sign">'+it.svg+'</div>':'')+'<p>'+q[0]+'</p>';
+  it.opts.forEach((o,k)=>{
+    const b=button((k+1)+'. '+o,()=>{
+      const ok=o===q[1];
+      if(ok){T.score++;if(it.svg)T.signs++}else T.missed.push(it);
+      el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===q[1])x.classList.add('right')});
+      if(!ok)b.classList.add('wrong');beep(ok?990:160,0.2);
+      const p=document.createElement('p');p.textContent=(ok?'Correct! ':'Not quite. ')+q[4];
+      const n=button(T.i===19?'See results':'Next question',()=>{T.i++;T.i<20?testQ():testEnd()});
+      el.append(p,n);n.scrollIntoView({block:'nearest'});
+    });
+    b.className='opt';b.dataset.v=o;el.append(b);
+  });
+  el.append(button('Quit test',testMenu));
+  show('test');el.scrollTop=0;
+}
+function testEnd(){
+  const el=$('test'),pass=T.score>=14&&T.signs>=2,best=store.get();
+  best[T.n]=Math.max(best[T.n]||0,T.score);store.set(best);
+  el.innerHTML='<h1>'+(pass?'PASSED':'NOT YET')+'</h1><p>'+T.score+' of 20 correct · Road signs '+T.signs+' of 4</p>'+
+    (T.missed.length?'<h2>Review</h2>'+T.missed.map(it=>(it.svg?'<div class="sign small">'+it.svg+'</div>':'')+'<p>'+it.q[0]+'<br><b>'+it.q[1]+'</b><br>'+it.q[4]+'</p>').join(''):'<p>Perfect score!</p>');
+  const n=T.n;el.append(button('Try again',()=>startTest(n)),' ',button('All tests',testMenu));
+  el.scrollTop=0;
+}
 
 // ---------- state ----------
 let S,keys={},running=false,clock=0,sound=true,ac=null;
@@ -473,7 +604,7 @@ const busFlashing=b=>(clock+b.off)%16<8;
 
 function beep(f,d=0.12,type='square'){
   if(!sound)return;
-  try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.value=0.05;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.value=0.05;
     o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
 }
 function say(m,t=3){S.msg=m;S.msgT=t}
@@ -687,7 +818,7 @@ function hud(){
 }
 
 // ---------- screens ----------
-const panels=['start','quiz','end','pause','guide'];
+const panels=['start','quiz','end','pause','guide','test'];
 function show(id){panels.forEach(p=>$(p).classList.toggle('on',p===id));running=!id;keys={}}
 function ask(c){
   c.done=true;S.v=0;beep(880);
@@ -721,7 +852,8 @@ addEventListener('keydown',e=>{
   if(KEY[e.code]&&running){keys[KEY[e.code]]=true;e.preventDefault()}
   if(e.code==='KeyP'||e.code==='Escape')pause();
   if(e.code==='KeyM')sound=!sound;
-  if($('quiz').classList.contains('on')&&/^[123]$/.test(e.key))$('quiz').querySelectorAll('.opt')[e.key-1]?.click();
+  const open=['quiz','test'].find(id=>$(id).classList.contains('on'));
+  if(open&&/^[123]$/.test(e.key))$(open).querySelectorAll('.opt')[e.key-1]?.click();
 });
 addEventListener('keyup',e=>{if(KEY[e.code])keys[KEY[e.code]]=false});
 addEventListener('blur',()=>{keys={}});
@@ -737,6 +869,7 @@ $('resume').onclick=()=>show(null);
 let guideFrom='start';
 const openGuide=from=>{guideFrom=from;show('guide');$('guide').scrollTop=0};
 $('read').onclick=()=>openGuide('start');
+$('tests').onclick=testMenu;
 $('read2').onclick=()=>openGuide('pause');
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show(guideFrom));
 
@@ -752,7 +885,7 @@ function boot(d){
   if(d&&d.S){S=d.S;clock=d.clock;$('start').classList.remove('on');show('pause')}
   requestAnimationFrame(loop);
 }
-window.claude?.hot?.snapshot(()=>$('start').classList.contains('on')||guideFrom==='start'&&$('guide').classList.contains('on')||$('end').classList.contains('on')||$('quiz').classList.contains('on')?{}:{S,clock});
+window.claude?.hot?.snapshot(()=>$('start').classList.contains('on')||guideFrom==='start'&&$('guide').classList.contains('on')||$('test').classList.contains('on')||$('end').classList.contains('on')||$('quiz').classList.contains('on')?{}:{S,clock});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
 </body>

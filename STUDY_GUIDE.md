@@ -345,7 +345,7 @@ Book early: the usual wait is 3 to 5 weeks, and up to 10 weeks in busy periods.
 | 2 | Section 4. |
 | 3 | Sections 5 and 6. Memorize the numbers. |
 | 4 | Section 7, then the quiz. |
-| 5 | Take the DMV practice quizzes until you score 18 of 20 or better every time. |
+| 5 | Take the [practice tests](https://claude.ai/artifact/GTpUUCmQDQy3AHyc58zdYE) and the DMV quizzes until you score 18 of 20 or better every time. |
 
 Between study days, play [Permit Patrol](https://claude.ai/artifact/GTpUUCmQDQy3AHyc58zdYE).
 
