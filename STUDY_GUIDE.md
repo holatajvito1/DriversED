@@ -4,6 +4,8 @@ Class D (passenger car), for drivers 18 and older. Compiled December 30, 2026.
 
 > **Sources.** Checked on December 30, 2026 against the [NY Driver's Manual](https://dmv.ny.gov/new-york-state-drivers-manual-and-practice-tests) and DMV web pages. Items marked ⚠️ come from general knowledge and were not confirmed there.
 
+**▶ Play the driving game:** [Permit Patrol](https://claude.ai/artifact/GTpUUCmQDQy3AHyc58zdYE) lets you practice these rules behind the wheel.
+
 ## Contents
 
 1. [The path to a license](#1-the-path-to-a-license)
@@ -344,5 +346,7 @@ Book early: the usual wait is 3 to 5 weeks, and up to 10 weeks in busy periods.
 | 3 | Sections 5 and 6. Memorize the numbers. |
 | 4 | Section 7, then the quiz. |
 | 5 | Take the DMV practice quizzes until you score 18 of 20 or better every time. |
+
+Between study days, play [Permit Patrol](https://claude.ai/artifact/GTpUUCmQDQy3AHyc58zdYE).
 
 For the road test, practice on real NYC streets with your supervisor, and rehearse parallel parking and three-point turns until they are routine.

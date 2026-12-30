@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Permit Patrol</title>
-<meta name="claude:search" content="A retro first-person driving game with New York permit test questions. Drive a pixel-art city grid, obey stop signs, lights and school buses, and answer quiz checkpoints. Looks like a 1990s 3D shooter, with no violence. A driver's ed driving simulator.">
+<meta name="claude:search" content="A retro first-person driving game with New York permit test questions. Read the study guide, drive a pixel-art city grid, obey stop signs, lights and school buses, and answer quiz checkpoints. Looks like a 1990s 3D shooter, with no violence. A driver's ed driving simulator.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0b0b10;color:#eee;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
@@ -23,6 +23,11 @@ button:hover,button:focus-visible{background:#3d4a7a;outline:2px solid #ffd23f}
 .right{background:#1e6b32!important;border-color:#5fdc7f!important}
 .wrong{background:#7a2323!important;border-color:#ff7b7b!important}
 .center{text-align:center}
+#guide{position:fixed;z-index:3;padding:16px max(16px,calc(50% - 360px))}
+#guide h2{margin-top:20px}#guide h3{margin-top:12px}
+#guide table{border-collapse:collapse;width:100%;margin:8px 0}
+#guide th,#guide td{border:1px solid #556;padding:4px 6px;text-align:left;vertical-align:top}
+#guide ul,#guide ol{padding-left:22px}#guide a{color:#8fd0ff}#guide summary{cursor:pointer}
 #pad{display:flex;gap:8px;width:min(100%,560px);justify-content:space-between;user-select:none;-webkit-user-select:none}
 #pad div{display:flex;gap:8px}
 #pad button{min-width:64px;height:52px;touch-action:none;font-size:20px}
@@ -42,11 +47,315 @@ button:hover,button:focus-visible{background:#3d4a7a;outline:2px solid #ffd23f}
         <li>Violations add points. <b>11 points suspends</b> your license.</li>
       </ul>
       <p><b>Keys:</b> ↑/W gas · ↓/S brake, hold to reverse · ←→/AD steer · P pause · M sound. On a phone, use the buttons.</p>
-      <p class="center"><button id="go">Start driving</button></p>
+      <p class="center"><button id="go">Start driving</button> <button id="read">Study guide</button></p>
+    </div>
+    <div class="panel" id="guide">
+<p><button class="back">Back</button></p>
+<h1>STUDY GUIDE</h1>
+<h2>1. The path to a license</h2>
+<table>
+<tr><th>Step</th><th>What to do</th></tr>
+<tr><td>1. Get a permit</td><td>At a DMV office: apply, pass the vision test and the written test, and pay the fee.</td></tr>
+<tr><td>2. Practice</td><td>Drive only with a supervising driver who is 21 or older.</td></tr>
+<tr><td>3. Take the 5-hour Pre-Licensing Course</td><td>Online courses are available at 18 and older. The certificate (MV-278) is valid for one year.</td></tr>
+<tr><td>4. Schedule the road test</td><td>You need your permit and the course certificate. Adults have no minimum holding period.</td></tr>
+<tr><td>5. Pass the road test</td><td></td></tr>
+</table>
+<h3>What to bring for the permit</h3>
+<ul>
+<li><a href="https://dmv.ny.gov/forms/mv44.pdf" target="_blank" rel="noopener">Application form MV-44</a></li>
+<li>Proof of name worth <b>6 points or more</b>, with at least one document signed</li>
+<li>Proof of date of birth and your Social Security number</li>
+<li>Proof of New York residence</li>
+<li>The fee. It depends on your age and county.</li>
+</ul>
+<p><a href="https://dmv.ny.gov/forms/id44.pdf" target="_blank" rel="noopener">Form ID-44</a> lists which documents count. See the <a href="https://dmv.ny.gov/driver-license/prepare-for-and-take-your-permit-test" target="_blank" rel="noopener">permit page</a> for the pre-screening tool.</p>
+<h3>Written and vision tests</h3>
+<ul>
+<li>Vision: <b>20/40</b> in at least one eye, with or without glasses or contacts.</li>
+<li>Written: <b>20 multiple-choice questions</b>. You need at least <b>14 correct, including 2 of the 4 road sign questions</b>.</li>
+<li>Adults take it at a DMV office. The online permit test is for people under 18.</li>
+<li>It is offered in 20 languages.</li>
+</ul>
+<h2>2. Permit rules in NYC</h2>
+<ul>
+<li>A supervising driver who is <b>21 or older</b> and licensed for the car must sit in the front seat with you.</li>
+<li>You may not drive with a permit on any street inside a NYC park, on any Triborough Bridge and Tunnel Authority bridge or tunnel, or in a DMV road test area. In Westchester, the Cross County, Hutchinson River, Saw Mill River and Taconic State parkways are also off limits.</li>
+<li>The DMV advises at least <b>50 hours</b> of practice, 15 of them after sunset. Adults do not submit a form for it.</li>
+<li>The night and city driving limits for junior drivers do not apply to you.</li>
+</ul>
+<h2>3. Signs, signals and markings</h2>
+<h3>Sign shapes</h3>
+<table>
+<tr><th>Shape</th><th>Meaning</th></tr>
+<tr><td>Octagon</td><td>Stop</td></tr>
+<tr><td>Downward triangle</td><td>Yield</td></tr>
+<tr><td>Round</td><td>Railroad crossing ahead</td></tr>
+<tr><td>Crossbuck (X)</td><td>Railroad crossing</td></tr>
+<tr><td>Pennant</td><td>No passing zone</td></tr>
+<tr><td>Pentagon</td><td>School zone or school crossing</td></tr>
+<tr><td>Diamond</td><td>Warning</td></tr>
+<tr><td>Vertical rectangle</td><td>Regulation, such as speed limit</td></tr>
+</table>
+<h3>Sign colors</h3>
+<table>
+<tr><th>Color</th><th>Meaning</th></tr>
+<tr><td>Red</td><td>Stop, yield, prohibited</td></tr>
+<tr><td>Yellow</td><td>General warning</td></tr>
+<tr><td>Fluorescent yellow-green</td><td>School, pedestrian, bicycle warning</td></tr>
+<tr><td>Orange</td><td>Construction and work zones</td></tr>
+<tr><td>Green</td><td>Directions and distances</td></tr>
+<tr><td>Blue</td><td>Driver services</td></tr>
+<tr><td>Brown</td><td>Parks and recreation</td></tr>
+<tr><td>White</td><td>Regulations</td></tr>
+</table>
+<h3>Traffic lights</h3>
+<ul>
+<li><b>Steady red:</b> stop. <b>In NYC, no right turn on red unless a sign allows it.</b> Elsewhere in New York it is allowed after a full stop unless a sign forbids it.</li>
+<li><b>Red arrow:</b> no turn in that direction, even where right on red is allowed.</li>
+<li><b>Steady yellow:</b> the light is about to turn red. Be prepared to stop.</li>
+<li><b>Green:</b> go if the way is clear. Yield to anyone still in the intersection.</li>
+<li><b>Green arrow:</b> go in the arrow's direction.</li>
+<li><b>Flashing red:</b> treat it as a stop sign.</li>
+<li><b>Flashing yellow:</b> slow down and proceed with caution.</li>
+<li><b>Dead signal:</b> stop as you would at a stop sign, then follow right-of-way rules.</li>
+<li><b>A traffic officer's directions override signs and signals.</b></li>
+</ul>
+<h3>Pavement markings</h3>
+<ul>
+<li><b>Yellow</b> lines separate traffic moving in opposite directions. <b>White</b> lines separate traffic moving in the same direction.</li>
+<li><b>Broken line:</b> you may cross it to pass or change lanes when safe.</li>
+<li><b>Solid yellow on your side:</b> no passing. You may still turn left across it into a driveway.</li>
+<li><b>Double solid yellow:</b> no passing in either direction.</li>
+<li><b>Solid white:</b> change lanes only when obstructions or traffic make it necessary.</li>
+</ul>
+<h2>4. Rules of the road</h2>
+<h3>Speed</h3>
+<ul>
+<li><b>NYC: 25 mph</b> unless another limit is posted. Some streets and school zones are posted lower.</li>
+<li>New York State: <b>55 mph</b> where no other limit is posted.</li>
+<li>You can be ticketed for driving too fast for conditions, even below the limit.</li>
+</ul>
+<h3>Right-of-way</h3>
+<ul>
+<li>At a four-way stop, the first to arrive goes first. If two arrive together, <b>yield to the vehicle on your right</b>.</li>
+<li>Turning left, <b>yield to oncoming traffic</b>.</li>
+<li>Entering from a driveway, alley or parking lot, yield to traffic and pedestrians.</li>
+<li>Entering a roundabout, yield to traffic already in it.</li>
+<li><b>Yield to pedestrians in crosswalks</b>, marked or unmarked. Always stop for a blind pedestrian with a white cane or guide dog.</li>
+</ul>
+<h3>School buses</h3>
+<ul>
+<li>Yellow flashing lights mean the bus is about to stop. Slow down.</li>
+<li><b>Flashing red lights: stop</b>, whether you are behind the bus or coming toward it, even on the other side of a divided highway. This applies everywhere in New York, including NYC.</li>
+<li>Stop at least 20 feet away. Stay stopped until the bus moves or the driver or an officer waves you on.</li>
+<li>This also applies in school parking lots.</li>
+</ul>
+<h3>Emergency and stopped vehicles</h3>
+<ul>
+<li>Emergency vehicle with lights or siren: pull to the right edge and stop. Do not stop in an intersection.</li>
+<li><b>Move Over law:</b> slow down on any road when passing a stopped emergency or hazard vehicle with its lights on. On parkways and highways, also move over a lane when it is safe, including for any vehicle stopped on the shoulder.</li>
+</ul>
+<h3>Turns, lanes and passing</h3>
+<ul>
+<li><b>Signal at least 100 feet before a turn or lane change.</b></li>
+<li>Turn from the proper lane into the matching lane.</li>
+<li>Check mirrors <b>and blind spots</b> before changing lanes.</li>
+<li>Pass on the left. Pass on the right only when the car ahead is turning left or there are two or more lanes your way, and never on the shoulder.</li>
+<li>Never pass a vehicle stopped at a crosswalk for a pedestrian.</li>
+<li><b>No U-turns</b> in NYC business districts, in school zones, or where you cannot be seen for 500 feet each way.</li>
+</ul>
+<h3>Sharing the road in NYC</h3>
+<ul>
+<li><b>Bicycles</b> have the same rights as cars. Give plenty of room and look before opening your door.</li>
+<li><b>Trucks and buses</b> have large blind spots and need more room to stop and turn.</li>
+<li><b>Motorcycles</b> are entitled to a full lane.</li>
+<li><b>Don't block the box:</b> never enter an intersection you cannot clear.</li>
+<li><b>Bus lanes:</b> follow the posted hours and rules.</li>
+</ul>
+<h2>5. Parking and distances</h2>
+<h3>Do not park</h3>
+<table>
+<tr><th>Where</th><th>Distance</th></tr>
+<tr><td>Fire hydrant</td><td>Within <b>15 feet</b></td></tr>
+<tr><td>Crosswalk at an intersection</td><td>Within 20 feet (statewide rule ⚠️ NYC street rules can differ)</td></tr>
+<tr><td>Stop sign, yield sign or signal</td><td>Within 30 feet (statewide rule ⚠️ NYC street rules can differ)</td></tr>
+<tr><td>Railroad crossing</td><td>Within 50 feet</td></tr>
+<tr><td>Fire station driveway</td><td>Within 20 feet, or 75 feet on the opposite side</td></tr>
+</table>
+<p>Also never park or double park in a way that blocks a crosswalk, sidewalk, driveway, bike lane or bus stop. <b>Read every posted NYC parking sign.</b></p>
+<h3>Parking on a hill</h3>
+<table>
+<tr><th>Situation</th><th>Turn front wheels</th></tr>
+<tr><td>Downhill</td><td>Toward the curb</td></tr>
+<tr><td>Uphill with a curb</td><td>Away from the curb</td></tr>
+<tr><td>Uphill without a curb</td><td>Toward the edge of the road</td></tr>
+</table>
+<p>Always set the parking brake.</p>
+<p><b>Sign meanings:</b> <i>No parking</i> allows a brief stop to load passengers or goods. <i>No standing</i> allows a stop for passengers only, and the driver stays in the car. <i>No stopping</i> allows stops only for traffic, signals or officers.</p>
+<h3>Numbers to memorize</h3>
+<table>
+<tr><th>Rule</th><th>Number</th></tr>
+<tr><td>Signal before turning or changing lanes</td><td>100 feet</td></tr>
+<tr><td>Stop from railroad tracks when signals are active</td><td>At least 15 feet</td></tr>
+<tr><td>Following distance</td><td>2 seconds; 3 to 4 in bad weather or behind trucks</td></tr>
+<tr><td>Headlights on</td><td>30 minutes after sunset to 30 minutes before sunrise</td></tr>
+<tr><td>Headlights also on</td><td>Visibility under 1,000 feet, or whenever wipers are in use</td></tr>
+<tr><td>Dim high beams for oncoming car</td><td>Within 500 feet</td></tr>
+<tr><td>Dim high beams when following</td><td>Within 200 feet</td></tr>
+</table>
+<h2>6. Alcohol, drugs, phones and points</h2>
+<h3>Blood alcohol content (BAC)</h3>
+<table>
+<tr><th>BAC or condition</th><th>Offense</th></tr>
+<tr><td>Under 21 only: <b>.02 to .07</b></td><td>Zero Tolerance violation: 6-month suspension for a first offense, plus fees</td></tr>
+<tr><td>More than .05 up to .07</td><td>Driving While Ability Impaired (DWAI): 90-day suspension</td></tr>
+<tr><td><b>.08 or higher</b></td><td>Driving While Intoxicated (DWI): at least 6-month revocation</td></tr>
+<tr><td>.18 or higher</td><td>Aggravated DWI: at least 1-year revocation</td></tr>
+</table>
+<ul>
+<li>Refusing a chemical test means at least a 1-year revocation, even if you are not convicted.</li>
+<li>Open containers of alcohol, and using cannabis in a car, are illegal for drivers and passengers.</li>
+<li>Only <b>time</b> sobers you up. Coffee and cold showers do not.</li>
+<li>Legal drugs, including prescriptions and cannabis, can also make driving illegal.</li>
+</ul>
+<h3>Phones</h3>
+<p>Talking on a handheld phone, texting and using portable electronic devices while driving are illegal. A violation carries <b>5 points</b>. Hands-free calls are allowed. Emergency calls are exempt.</p>
+<h3>Points (violations on or after February 16, 2026)</h3>
+<table>
+<tr><th>Violation</th><th>Points</th></tr>
+<tr><td>Alcohol or drug conviction</td><td>11</td></tr>
+<tr><td>Passing a stopped school bus</td><td>8</td></tr>
+<tr><td>Speeding in a work zone</td><td>8</td></tr>
+<tr><td>Cell phone or electronic device</td><td>5</td></tr>
+<tr><td>Speeding 1 to 10 mph over</td><td>3</td></tr>
+</table>
+<p><b>11 points within 24 months can get your license suspended.</b> See the DMV's <a href="https://dmv.ny.gov/points-and-penalties/the-new-york-state-driver-point-system" target="_blank" rel="noopener">point system page</a>.</p>
+<h3>Probation</h3>
+<p>Your first 6 months with a license are probationary. Your license is <b>suspended for 60 days</b> for speeding, reckless driving, following too closely, a speed contest, DWAI, or any two other moving violations. A phone or device violation brings a suspension too (60 or 120 days; DMV sources differ).</p>
+<h2>7. Safe driving and emergencies</h2>
+<ul>
+<li><b>Scan</b> well ahead, check mirrors often and always leave yourself an escape route.</li>
+<li><b>Rain:</b> roads are slickest when rain first starts. Slow down.</li>
+<li><b>Hydroplaning:</b> ease off the gas and slow down.</li>
+<li><b>Rear-wheel skid:</b> steer in the direction the back of the car is sliding. With anti-lock brakes, hold steady pressure; without them, pump gently.</li>
+<li><b>Front-wheel skid:</b> take your foot off the gas, shift to neutral, and wait for grip before steering.</li>
+<li><b>Tire blowout:</b> grip the wheel, ease off the gas, then pull over.</li>
+<li><b>Brake failure:</b> pump the brakes, downshift and use the parking brake gradually.</li>
+<li><b>Fog:</b> use low beams.</li>
+<li><b>Drowsy:</b> stop and rest. An open window or loud music is not enough.</li>
+<li><b>Crash:</b> stop. Help the injured, call 911 and exchange information. Leaving the scene is a crime. Report to the DMV within 10 days (form MV-104) if anyone is hurt or killed, or any person's property damage is $1,000 or more.</li>
+<li><b>Seat belts:</b> required for the driver and every passenger, front and back. Children under 8 generally need a child seat or booster.</li>
+<li><b>Stalled on train tracks:</b> get everyone out and away, then call the number on the crossing sign.</li>
+</ul>
+<h2>8. Road test</h2>
+<h3>Bring</h3>
+<ul>
+<li>Physical photo learner permit (Mobile ID is not accepted)</li>
+<li>Original MV-278 certificate (no copies)</li>
+<li>Glasses or contacts, if your permit requires them</li>
+<li>A clean, registered, insured, inspected car in working order, with plates</li>
+<li>A driver with a physical license: <b>21 or older</b> if you drive to the site, or over 18 if they drive you there</li>
+</ul>
+<p>No other passengers may come. Arrive 15 minutes early. Smart glasses and recording devices are not allowed.</p>
+<h3>What you must do</h3>
+<ul>
+<li><b>Vehicle controls check:</b> find and use the wipers, defroster, headlights, hazard lights, turn signals, seat belt, horn and ignition. Learn these in the car you will test in.</li>
+<li>Right and left turns</li>
+<li>Intersections</li>
+<li>Parallel parking</li>
+<li>Three-point turn</li>
+</ul>
+<p>Do not use automatic parking or adaptive cruise control.</p>
+<h3>Scoring ⚠️</h3>
+<p>Points are taken for errors. The commonly cited rule is that <b>more than 30 points fails</b>. Serious errors can fail you outright, including:</p>
+<ul>
+<li>Running a stop sign or red light</li>
+<li>Any crash, or a move that forces the examiner to take control</li>
+<li>Dangerous right-of-way violations, especially with pedestrians</li>
+<li>Mounting the curb or speeding dangerously</li>
+</ul>
+<h3>Habits that pass</h3>
+<ul>
+<li>Stop fully <b>behind</b> the stop line or crosswalk. Count "one, two, three."</li>
+<li><b>Turn your head</b> to check blind spots before every move from the curb, lane change and turn.</li>
+<li>Signal every time, early.</li>
+<li>Keep both hands on the wheel.</li>
+<li>Stay at or slightly under 25 mph, and watch for school zones.</li>
+<li>When parking or turning around, go slowly and keep looking all around.</li>
+</ul>
+<h3>Practice maneuvers</h3>
+<p><b>Parallel parking</b></p>
+<ol>
+<li>Signal and stop beside the front car, about 2 feet away, bumpers roughly even.</li>
+<li>Check all around. Reverse slowly while turning the wheel fully toward the curb.</li>
+<li>At about 45 degrees, straighten the wheel and keep backing.</li>
+<li>When your front bumper clears the other car, turn the wheel fully away from the curb.</li>
+<li>Straighten and center. Finish within about 1 foot of the curb.</li>
+</ol>
+<p><b>Three-point turn</b></p>
+<ol>
+<li>Signal right and stop near the right curb.</li>
+<li>Signal left, check both ways and over your shoulder, and turn fully left to near the far curb.</li>
+<li>Turn the wheel fully right, check, and reverse.</li>
+<li>Check again, shift to drive and pull into your lane.</li>
+</ol>
+<p>If you fail, you must wait at least 14 days before the next test. After two failed tests, you pay an additional fee. Missing an appointment without canceling also means a 14-day wait.</p>
+<p>Book early: the usual wait is 3 to 5 weeks, and up to 10 weeks in busy periods.</p>
+<h2>9. Practice quiz</h2>
+<ol>
+<li>What is the NYC speed limit when none is posted?</li>
+<li>May you turn right on red in NYC with no sign?</li>
+<li>How close to a fire hydrant may you park?</li>
+<li>A school bus with red lights flashing is across a divided highway. What do you do?</li>
+<li>Two cars reach a four-way stop at the same time. Who goes first?</li>
+<li>What shape is a yield sign?</li>
+<li>What does a pennant-shaped sign mean?</li>
+<li>How far before a turn must you signal?</li>
+<li>What BAC violates Zero Tolerance for drivers under 21?</li>
+<li>Which way do your wheels point parking uphill with a curb?</li>
+<li>What should you do at a flashing red light?</li>
+<li>How old must your supervising driver be?</li>
+<li>What do you do when your car hydroplanes?</li>
+<li>How many points is a cell phone violation?</li>
+<li>What color are construction signs?</li>
+</ol>
+<details>
+<summary><strong>Answers</strong></summary>
+<ol>
+<li>25 mph</li>
+<li>No</li>
+<li>Not within 15 feet</li>
+<li>Stop</li>
+<li>The car on the right</li>
+<li>A downward-pointing triangle</li>
+<li>No passing zone</li>
+<li>At least 100 feet</li>
+<li>.02 to .07</li>
+<li>Away from the curb</li>
+<li>Stop, then go when safe</li>
+<li>21 or older</li>
+<li>Ease off the gas, and do not brake hard</li>
+<li>5</li>
+<li>Orange</li>
+</ol>
+</details>
+<h2>10. Study plan</h2>
+<table>
+<tr><th>Day</th><th>Focus</th></tr>
+<tr><td>1</td><td>Sections 1 to 3. Learn sign shapes and colors.</td></tr>
+<tr><td>2</td><td>Section 4.</td></tr>
+<tr><td>3</td><td>Sections 5 and 6. Memorize the numbers.</td></tr>
+<tr><td>4</td><td>Section 7, then the quiz.</td></tr>
+<tr><td>5</td><td>Take the DMV practice quizzes until you score 18 of 20 or better every time.</td></tr>
+</table>
+<p>Between study days, play <a href="https://claude.ai/artifact/GTpUUCmQDQy3AHyc58zdYE" target="_blank" rel="noopener">Permit Patrol</a>.</p>
+<p>For the road test, practice on real NYC streets with your supervisor, and rehearse parallel parking and three-point turns until they are routine.</p>
+<p><button class="back">Back</button></p>
     </div>
     <div class="panel" id="quiz" role="dialog" aria-live="polite"></div>
     <div class="panel center" id="end"></div>
-    <div class="panel center" id="pause"><h2>Paused</h2><button id="resume">Resume</button></div>
+    <div class="panel center" id="pause"><h2>Paused</h2><button id="resume">Resume</button> <button id="read2">Study guide</button></div>
   </div>
   <div id="pad">
     <div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
@@ -184,8 +493,12 @@ function update(dt){
     else{S.rev+=dt;if(S.rev>0.7)S.v-=1*dt}
   }else{S.rev=0;const d=0.6*dt;S.v=Math.abs(S.v)<d?0:S.v-Math.sign(S.v)*d}
   S.v=Math.max(-1,Math.min(4,S.v));
-  S.a+=steer*1.7*Math.min(1,Math.abs(S.v)/1.2+0.3)*(S.v<0?-1:1)*dt;
-  S.wheel+=(steer*0.8-S.wheel)*Math.min(1,dt*8);
+  // the wheel eases toward the pressed side and re-centers, so turns start and end gently
+  S.turn=S.turn||0;
+  S.turn+=(steer-S.turn)*(1-Math.exp(-dt*(steer?5:9)));
+  if(!steer&&Math.abs(S.turn)<0.01)S.turn=0;
+  S.a+=S.turn*1.5*Math.min(1,Math.abs(S.v)/1.2+0.3)*(S.v<0?-1:1)*dt;
+  S.wheel=S.turn*1.2;
 
   const ox=S.x,oy=S.y;
   let nx=S.x+Math.cos(S.a)*S.v*dt,ny=S.y+Math.sin(S.a)*S.v*dt,hit=false;
@@ -374,7 +687,7 @@ function hud(){
 }
 
 // ---------- screens ----------
-const panels=['start','quiz','end','pause'];
+const panels=['start','quiz','end','pause','guide'];
 function show(id){panels.forEach(p=>$(p).classList.toggle('on',p===id));running=!id;keys={}}
 function ask(c){
   c.done=true;S.v=0;beep(880);
@@ -421,6 +734,11 @@ document.querySelectorAll('#pad button').forEach(b=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)show('pause')});
 $('go').onclick=()=>{beep(523);show(null)};
 $('resume').onclick=()=>show(null);
+let guideFrom='start';
+const openGuide=from=>{guideFrom=from;show('guide');$('guide').scrollTop=0};
+$('read').onclick=()=>openGuide('start');
+$('read2').onclick=()=>openGuide('pause');
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show(guideFrom));
 
 let last=0;
 function loop(t){
@@ -434,7 +752,7 @@ function boot(d){
   if(d&&d.S){S=d.S;clock=d.clock;$('start').classList.remove('on');show('pause')}
   requestAnimationFrame(loop);
 }
-window.claude?.hot?.snapshot(()=>$('start').classList.contains('on')||$('end').classList.contains('on')||$('quiz').classList.contains('on')?{}:{S,clock});
+window.claude?.hot?.snapshot(()=>$('start').classList.contains('on')||guideFrom==='start'&&$('guide').classList.contains('on')||$('end').classList.contains('on')||$('quiz').classList.contains('on')?{}:{S,clock});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
 </body>
