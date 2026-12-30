@@ -1,13 +1,13 @@
 # NYC Learner Permit and Road Test Study Guide
 
-Class D / DJ (passenger car). Compiled December 30, 2026.
+Class D (passenger car), for drivers 18 and older. Compiled December 30, 2026.
 
 > **Check before you go.** dmv.ny.gov could not be opened directly while writing this. Items come from search summaries of DMV pages or from general knowledge of New York rules. Items marked ⚠️ are ones where sources conflicted or were not confirmed. The [NY Driver's Manual](https://dmv.ny.gov/new-york-state-drivers-manual-and-practice-tests) is the authority.
 
 ## Contents
 
 1. [The path to a license](#1-the-path-to-a-license)
-2. [Rules for drivers under 18](#2-rules-for-drivers-under-18)
+2. [Permit rules in NYC](#2-permit-rules-in-nyc)
 3. [Signs, signals and markings](#3-signs-signals-and-markings)
 4. [Rules of the road](#4-rules-of-the-road)
 5. [Parking and distances](#5-parking-and-distances)
@@ -23,10 +23,10 @@ Class D / DJ (passenger car). Compiled December 30, 2026.
 
 | Step | What to do |
 |---|---|
-| 1. Get a permit | Be at least 16. Bring proof of identity, age and New York residency, plus your Social Security information. Pass a vision test (20/40, with glasses or contacts if needed ⚠️) and the written test. |
+| 1. Get a permit | Bring proof of identity, age and New York residency, plus your Social Security information. Pass a vision test (20/40, with glasses or contacts if needed ⚠️) and the written test. |
 | 2. Practice | Drive only with a qualified supervising driver. |
-| 3. Take the 5-hour Pre-Licensing Course | Keep the original certificate (MV-278). Driver education students use MV-285 instead. |
-| 4. Schedule the road test | Under 18, you must have held the permit for at least 6 months. |
+| 3. Take the 5-hour Pre-Licensing Course | Keep the original certificate (MV-278). |
+| 4. Schedule the road test | Adults have no minimum holding period, but need the 5-hour course certificate first. |
 | 5. Pass the road test | |
 
 **Documents:** use [form ID-44](https://dmv.ny.gov/forms/id44.pdf) to choose what to bring.
@@ -39,27 +39,12 @@ Class D / DJ (passenger car). Compiled December 30, 2026.
 - Pass mark ⚠️: the long-standing rule is 14 of 20 correct, including at least 2 of the 4 sign questions. The DMV's online test page was reported as requiring 80% overall and 50% on signs. **Aim for at least 18 of 20 and all 4 signs.**
 - You can take it [online](https://dmv.ny.gov/driver-license/take-online-learner-permit-test). You then visit an office with your original documents, have your photo taken and pay.
 
-## 2. Rules for drivers under 18
+## 2. Permit rules in NYC
 
-These are very important in New York City.
-
-**Junior permit (DJ) in NYC**
-
-- Drive only from **5 a.m. to 9 p.m.**
-- The supervisor must be 21 or older and a parent, guardian, person in loco parentis, driver education teacher or driving school instructor.
-- The car must have **dual controls**.
-
-**Junior license (DJ)**
-
-- **You may not drive in New York City at all**, under any circumstances.
-- Outside NYC: no more than one passenger under 21 unless they are immediate family. Driving alone is limited to certain trips, such as directly to and from work or school.
-
-**Before the road test**
-
-- At least **50 hours** of supervised practice, **15 of them after sunset**, certified on [form MV-262](https://dmv.ny.gov/forms/mv262.pdf). At least 10 hours in moderate to heavy traffic is recommended.
-- Bring the signed MV-262 to every road test attempt.
-
-Junior restrictions end at 18. See the DMV's [Graduated License Law page](https://dmv.ny.gov/driver-license/younger-driver/the-graduated-license-law) for upstate and Long Island rules.
+- A supervising driver who is **21 or older** and licensed for the car must sit beside you.
+- ⚠️ Permit holders may not practice on streets inside NYC parks or on MTA (Triborough) bridges and tunnels.
+- There is no required number of practice hours for adults. Plan on plenty anyway, including night and heavy traffic.
+- The nighttime limits and city driving ban for junior drivers do not apply to you.
 
 ## 3. Signs, signals and markings
 
@@ -188,7 +173,7 @@ Always set the parking brake.
 
 | BAC or condition | Offense |
 |---|---|
-| Under 21 with **.02 to .07** | Zero Tolerance violation: 6-month suspension for a first offense, plus fees |
+| Under 21 only: **.02 to .07** | Zero Tolerance violation: 6-month suspension for a first offense, plus fees |
 | More than .05 up to .07 | Driving While Ability Impaired (DWAI) |
 | **.08 or higher** | Driving While Intoxicated (DWI) |
 | .18 or higher | Aggravated DWI |
@@ -199,7 +184,7 @@ Always set the parking brake.
 
 ### Phones
 
-Holding or using a handheld phone or electronic device while driving is illegal, including at a red light. It carries **5 points**. Junior and probationary drivers face suspension for a first offense.
+Holding or using a handheld phone or electronic device while driving is illegal, including at a red light. It carries **5 points**. Probationary drivers face suspension for a first offense.
 
 ### Points (violations on or after February 16, 2026)
 
@@ -215,7 +200,7 @@ Holding or using a handheld phone or electronic device while driving is illegal,
 
 ### Probation
 
-If you get your license at 18 or older, your first 6 months are probationary. Certain violations in that time lead to suspension.
+Your first 6 months with a license are probationary. Certain violations in that time lead to suspension.
 
 ## 7. Safe driving and emergencies
 
@@ -235,11 +220,10 @@ If you get your license at 18 or older, your first 6 months are probationary. Ce
 ### Bring
 
 - [ ] Physical photo learner permit
-- [ ] Original MV-278 or MV-285 certificate (no copies)
-- [ ] Signed MV-262, if under 18
+- [ ] Original MV-278 certificate (no copies)
 - [ ] Glasses or contacts, if your permit requires them
 - [ ] A clean, registered, inspected car in working order
-- [ ] A licensed driver to accompany you (21 or older; an 18-year-old may qualify in some cases, so check the [road test page](https://dmv.ny.gov/driver-license/schedule-and-take-a-road-test))
+- [ ] A licensed driver to accompany you (21 or older if they are only accompanying you; see the [road test page](https://dmv.ny.gov/driver-license/schedule-and-take-a-road-test))
 
 No other passengers may come.
 
@@ -302,7 +286,7 @@ If you fail, you must wait at least 14 days before the next test.
 9. What BAC violates Zero Tolerance for drivers under 21?
 10. Which way do your wheels point parking uphill with a curb?
 11. What should you do at a flashing red light?
-12. When may a 17-year-old with a junior license drive in Brooklyn?
+12. How old must your supervising driver be?
 13. What do you do when your car hydroplanes?
 14. How many points is a cell phone violation?
 15. What color are construction signs?
@@ -321,7 +305,7 @@ If you fail, you must wait at least 14 days before the next test.
 9. .02 to .07 (higher levels bring DWAI or DWI charges)
 10. Away from the curb
 11. Stop, then go when safe
-12. Never
+12. 21 or older
 13. Ease off the gas, and do not brake hard
 14. 5
 15. Orange
