@@ -2,7 +2,7 @@
 
 Class D (passenger car), for drivers 18 and older. Compiled December 30, 2026.
 
-> **Check before you go.** dmv.ny.gov could not be opened directly while writing this. Items come from search summaries of DMV pages or from general knowledge of New York rules. Items marked ⚠️ are ones where sources conflicted or were not confirmed. The [NY Driver's Manual](https://dmv.ny.gov/new-york-state-drivers-manual-and-practice-tests) is the authority.
+> **Sources.** Checked on December 30, 2026 against the [NY Driver's Manual](https://dmv.ny.gov/new-york-state-drivers-manual-and-practice-tests) and DMV web pages. Items marked ⚠️ come from general knowledge and were not confirmed there.
 
 ## Contents
 
@@ -23,28 +23,35 @@ Class D (passenger car), for drivers 18 and older. Compiled December 30, 2026.
 
 | Step | What to do |
 |---|---|
-| 1. Get a permit | Bring proof of identity, age and New York residency, plus your Social Security information. Pass a vision test (20/40, with glasses or contacts if needed ⚠️) and the written test. |
-| 2. Practice | Drive only with a qualified supervising driver. |
-| 3. Take the 5-hour Pre-Licensing Course | Keep the original certificate (MV-278). |
-| 4. Schedule the road test | Adults have no minimum holding period, but need the 5-hour course certificate first. |
+| 1. Get a permit | At a DMV office: apply, pass the vision test and the written test, and pay the fee. |
+| 2. Practice | Drive only with a supervising driver who is 21 or older. |
+| 3. Take the 5-hour Pre-Licensing Course | Online courses are available at 18 and older. The certificate (MV-278) is valid for one year. |
+| 4. Schedule the road test | You need your permit and the course certificate. Adults have no minimum holding period. |
 | 5. Pass the road test | |
 
-**Documents:** use [form ID-44](https://dmv.ny.gov/forms/id44.pdf) to choose what to bring.
+### What to bring for the permit
 
-**Fee:** it depends on your age and county, and NYC includes an extra regional surcharge. Check the DMV's current fee before you go.
+- [Application form MV-44](https://dmv.ny.gov/forms/mv44.pdf)
+- Proof of name worth **6 points or more**, with at least one document signed
+- Proof of date of birth and your Social Security number
+- Proof of New York residence
+- The fee. It depends on your age and county.
 
-**Written test:**
+[Form ID-44](https://dmv.ny.gov/forms/id44.pdf) lists which documents count. See the [permit page](https://dmv.ny.gov/driver-license/prepare-for-and-take-your-permit-test) for the pre-screening tool.
 
-- 20 multiple-choice questions, 4 of them on road signs.
-- Pass mark ⚠️: the long-standing rule is 14 of 20 correct, including at least 2 of the 4 sign questions. The DMV's online test page was reported as requiring 80% overall and 50% on signs. **Aim for at least 18 of 20 and all 4 signs.**
-- You can take it [online](https://dmv.ny.gov/driver-license/take-online-learner-permit-test). You then visit an office with your original documents, have your photo taken and pay.
+### Written and vision tests
+
+- Vision: **20/40** in at least one eye, with or without glasses or contacts.
+- Written: **20 multiple-choice questions**. You need at least **14 correct, including 2 of the 4 road sign questions**.
+- Adults take it at a DMV office. The online permit test is for people under 18.
+- It is offered in 20 languages.
 
 ## 2. Permit rules in NYC
 
-- A supervising driver who is **21 or older** and licensed for the car must sit beside you.
-- ⚠️ Permit holders may not practice on streets inside NYC parks or on MTA (Triborough) bridges and tunnels.
-- There is no required number of practice hours for adults. Plan on plenty anyway, including night and heavy traffic.
-- The nighttime limits and city driving ban for junior drivers do not apply to you.
+- A supervising driver who is **21 or older** and licensed for the car must sit in the front seat with you.
+- You may not drive with a permit on any street inside a NYC park, on any Triborough Bridge and Tunnel Authority bridge or tunnel, or in a DMV road test area. In Westchester, the Cross County, Hutchinson River, Saw Mill River and Taconic State parkways are also off limits.
+- The DMV advises at least **50 hours** of practice, 15 of them after sunset. Adults do not submit a form for it.
+- The night and city driving limits for junior drivers do not apply to you.
 
 ## 3. Signs, signals and markings
 
@@ -77,12 +84,14 @@ Class D (passenger car), for drivers 18 and older. Compiled December 30, 2026.
 ### Traffic lights
 
 - **Steady red:** stop. **In NYC, no right turn on red unless a sign allows it.** Elsewhere in New York it is allowed after a full stop unless a sign forbids it.
-- **Steady yellow:** the light is about to turn red. Stop if you can do so safely.
+- **Red arrow:** no turn in that direction, even where right on red is allowed.
+- **Steady yellow:** the light is about to turn red. Be prepared to stop.
 - **Green:** go if the way is clear. Yield to anyone still in the intersection.
 - **Green arrow:** go in the arrow's direction.
 - **Flashing red:** treat it as a stop sign.
 - **Flashing yellow:** slow down and proceed with caution.
-- **Dead signal:** treat the intersection as an all-way stop.
+- **Dead signal:** stop as you would at a stop sign, then follow right-of-way rules.
+- **A traffic officer's directions override signs and signals.**
 
 ### Pavement markings
 
@@ -90,7 +99,7 @@ Class D (passenger car), for drivers 18 and older. Compiled December 30, 2026.
 - **Broken line:** you may cross it to pass or change lanes when safe.
 - **Solid yellow on your side:** no passing. You may still turn left across it into a driveway.
 - **Double solid yellow:** no passing in either direction.
-- **Solid white:** stay in your lane where possible.
+- **Solid white:** change lanes only when obstructions or traffic make it necessary.
 
 ## 4. Rules of the road
 
@@ -110,20 +119,24 @@ Class D (passenger car), for drivers 18 and older. Compiled December 30, 2026.
 
 ### School buses
 
+- Yellow flashing lights mean the bus is about to stop. Slow down.
 - **Flashing red lights: stop**, whether you are behind the bus or coming toward it, even on the other side of a divided highway. This applies everywhere in New York, including NYC.
-- Stop at least 20 feet away. Wait until the lights stop flashing.
+- Stop at least 20 feet away. Stay stopped until the bus moves or the driver or an officer waves you on.
+- This also applies in school parking lots.
 
 ### Emergency and stopped vehicles
 
 - Emergency vehicle with lights or siren: pull to the right edge and stop. Do not stop in an intersection.
-- **Move Over law:** slow down and, when safe, move over a lane for stopped vehicles with hazard or emergency lights, including police, fire, tow trucks, work vehicles and ordinary disabled cars.
+- **Move Over law:** slow down on any road when passing a stopped emergency or hazard vehicle with its lights on. On parkways and highways, also move over a lane when it is safe, including for any vehicle stopped on the shoulder.
 
 ### Turns, lanes and passing
 
-- **Signal at least 100 feet before turning.**
+- **Signal at least 100 feet before a turn or lane change.**
 - Turn from the proper lane into the matching lane.
 - Check mirrors **and blind spots** before changing lanes.
-- Pass on the left. Pass on the right only when it is safe and there is a marked or clear lane, and never by driving off the pavement.
+- Pass on the left. Pass on the right only when the car ahead is turning left or there are two or more lanes your way, and never on the shoulder.
+- Never pass a vehicle stopped at a crosswalk for a pedestrian.
+- **No U-turns** in NYC business districts, in school zones, or where you cannot be seen for 500 feet each way.
 
 ### Sharing the road in NYC
 
@@ -140,9 +153,10 @@ Class D (passenger car), for drivers 18 and older. Compiled December 30, 2026.
 | Where | Distance |
 |---|---|
 | Fire hydrant | Within **15 feet** |
-| Crosswalk at an intersection | Within 20 feet (state rule; NYC rules differ) |
-| Stop sign or signal | Within 30 feet (state rule; NYC rules differ) |
+| Crosswalk at an intersection | Within 20 feet (statewide rule ⚠️ NYC street rules can differ) |
+| Stop sign, yield sign or signal | Within 30 feet (statewide rule ⚠️ NYC street rules can differ) |
 | Railroad crossing | Within 50 feet |
+| Fire station driveway | Within 20 feet, or 75 feet on the opposite side |
 
 Also never park or double park in a way that blocks a crosswalk, sidewalk, driveway, bike lane or bus stop. **Read every posted NYC parking sign.**
 
@@ -156,12 +170,15 @@ Also never park or double park in a way that blocks a crosswalk, sidewalk, drive
 
 Always set the parking brake.
 
+**Sign meanings:** *No parking* allows a brief stop to load passengers or goods. *No standing* allows a stop for passengers only, and the driver stays in the car. *No stopping* allows stops only for traffic, signals or officers.
+
 ### Numbers to memorize
 
 | Rule | Number |
 |---|---|
-| Signal before turning | 100 feet |
-| Following distance | At least 2 seconds, more in bad conditions |
+| Signal before turning or changing lanes | 100 feet |
+| Stop from railroad tracks when signals are active | At least 15 feet |
+| Following distance | 2 seconds; 3 to 4 in bad weather or behind trucks |
 | Headlights on | 30 minutes after sunset to 30 minutes before sunrise |
 | Headlights also on | Visibility under 1,000 feet, or whenever wipers are in use |
 | Dim high beams for oncoming car | Within 500 feet |
@@ -174,17 +191,18 @@ Always set the parking brake.
 | BAC or condition | Offense |
 |---|---|
 | Under 21 only: **.02 to .07** | Zero Tolerance violation: 6-month suspension for a first offense, plus fees |
-| More than .05 up to .07 | Driving While Ability Impaired (DWAI) |
-| **.08 or higher** | Driving While Intoxicated (DWI) |
-| .18 or higher | Aggravated DWI |
+| More than .05 up to .07 | Driving While Ability Impaired (DWAI): 90-day suspension |
+| **.08 or higher** | Driving While Intoxicated (DWI): at least 6-month revocation |
+| .18 or higher | Aggravated DWI: at least 1-year revocation |
 
-- Refusing a chemical test leads to license suspension or revocation, even if you are not convicted of DWI.
+- Refusing a chemical test means at least a 1-year revocation, even if you are not convicted.
+- Open containers of alcohol, and using cannabis in a car, are illegal for drivers and passengers.
 - Only **time** sobers you up. Coffee and cold showers do not.
 - Legal drugs, including prescriptions and cannabis, can also make driving illegal.
 
 ### Phones
 
-Holding or using a handheld phone or electronic device while driving is illegal, including at a red light. It carries **5 points**. Probationary drivers face suspension for a first offense.
+Talking on a handheld phone, texting and using portable electronic devices while driving are illegal. A violation carries **5 points**. Hands-free calls are allowed. Emergency calls are exempt.
 
 ### Points (violations on or after February 16, 2026)
 
@@ -196,45 +214,48 @@ Holding or using a handheld phone or electronic device while driving is illegal,
 | Cell phone or electronic device | 5 |
 | Speeding 1 to 10 mph over | 3 |
 
-**11 points can get your license suspended.** ⚠️ The period counted is 24 months under the 2026 changes, but some DMV pages still say 18. See the DMV's [point value notice](https://dmv.ny.gov/news/dmv-reminds-new-yorkers-of-updated-point-values-for-driving-violations).
+**11 points within 24 months can get your license suspended.** See the DMV's [point system page](https://dmv.ny.gov/points-and-penalties/the-new-york-state-driver-point-system).
 
 ### Probation
 
-Your first 6 months with a license are probationary. Certain violations in that time lead to suspension.
+Your first 6 months with a license are probationary. Your license is **suspended for 60 days** for speeding, reckless driving, following too closely, a speed contest, DWAI, or any two other moving violations. A phone or device violation brings a suspension too (60 or 120 days; DMV sources differ).
 
 ## 7. Safe driving and emergencies
 
 - **Scan** well ahead, check mirrors often and always leave yourself an escape route.
 - **Rain:** roads are slickest when rain first starts. Slow down.
-- **Hydroplaning:** ease off the gas and do not brake hard.
-- **Skid:** ease off the gas and brake, and steer where you want the car to go.
+- **Hydroplaning:** ease off the gas and slow down.
+- **Rear-wheel skid:** steer in the direction the back of the car is sliding. With anti-lock brakes, hold steady pressure; without them, pump gently.
+- **Front-wheel skid:** take your foot off the gas, shift to neutral, and wait for grip before steering.
 - **Tire blowout:** grip the wheel, ease off the gas, then pull over.
 - **Brake failure:** pump the brakes, downshift and use the parking brake gradually.
 - **Fog:** use low beams.
 - **Drowsy:** stop and rest. An open window or loud music is not enough.
-- **Crash:** stop. Help the injured, call 911 and exchange information. Leaving the scene is a crime. Report to the DMV within 10 days (form MV-104) if anyone is hurt or killed, or any person's property damage is over $1,000.
-- **Seat belts:** everyone should buckle up, in front and back. Children need the correct child seat for their age and size.
+- **Crash:** stop. Help the injured, call 911 and exchange information. Leaving the scene is a crime. Report to the DMV within 10 days (form MV-104) if anyone is hurt or killed, or any person's property damage is $1,000 or more.
+- **Seat belts:** required for the driver and every passenger, front and back. Children under 8 generally need a child seat or booster.
+- **Stalled on train tracks:** get everyone out and away, then call the number on the crossing sign.
 
 ## 8. Road test
 
 ### Bring
 
-- [ ] Physical photo learner permit
+- [ ] Physical photo learner permit (Mobile ID is not accepted)
 - [ ] Original MV-278 certificate (no copies)
 - [ ] Glasses or contacts, if your permit requires them
-- [ ] A clean, registered, inspected car in working order
-- [ ] A licensed driver to accompany you (21 or older if they are only accompanying you; see the [road test page](https://dmv.ny.gov/driver-license/schedule-and-take-a-road-test))
+- [ ] A clean, registered, insured, inspected car in working order, with plates
+- [ ] A driver with a physical license: **21 or older** if you drive to the site, or over 18 if they drive you there
 
-No other passengers may come.
+No other passengers may come. Arrive 15 minutes early. Smart glasses and recording devices are not allowed.
 
-### What the examiner checks
+### What you must do
 
-- Pulling away from and returning to the curb
+- **Vehicle controls check:** find and use the wipers, defroster, headlights, hazard lights, turn signals, seat belt, horn and ignition. Learn these in the car you will test in.
+- Right and left turns
+- Intersections
 - Parallel parking
 - Three-point turn
-- Left and right turns, intersections, stop signs
-- Lane changes, speed control, following distance
-- Observation, signaling and right-of-way
+
+Do not use automatic parking or adaptive cruise control.
 
 ### Scoring ⚠️
 
@@ -271,7 +292,9 @@ Points are taken for errors. The commonly cited rule is that **more than 30 poin
 3. Turn the wheel fully right, check, and reverse.
 4. Check again, shift to drive and pull into your lane.
 
-If you fail, you must wait at least 14 days before the next test.
+If you fail, you must wait at least 14 days before the next test. After two failed tests, you pay an additional fee. Missing an appointment without canceling also means a 14-day wait.
+
+Book early: the usual wait is 3 to 5 weeks, and up to 10 weeks in busy periods.
 
 ## 9. Practice quiz
 
@@ -302,7 +325,7 @@ If you fail, you must wait at least 14 days before the next test.
 6. A downward-pointing triangle
 7. No passing zone
 8. At least 100 feet
-9. .02 to .07 (higher levels bring DWAI or DWI charges)
+9. .02 to .07
 10. Away from the curb
 11. Stop, then go when safe
 12. 21 or older
@@ -320,6 +343,6 @@ If you fail, you must wait at least 14 days before the next test.
 | 2 | Section 4. |
 | 3 | Sections 5 and 6. Memorize the numbers. |
 | 4 | Section 7, then the quiz. |
-| 5 | Take the DMV practice tests until you score 18 of 20 or better every time. |
+| 5 | Take the DMV practice quizzes until you score 18 of 20 or better every time. |
 
 For the road test, practice on real NYC streets with your supervisor, and rehearse parallel parking and three-point turns until they are routine.
